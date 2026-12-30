@@ -222,10 +222,10 @@ idol-chatbot/
   git push -u origin test-ci
   ```
 
-- [ ] GitHub 의 `idol-chatbot` 저장소에 접속해 **Compare & pull request** 를 누르고 **Create pull request** 를 눌러 PR 열기
-- [ ] PR 화면 아래에서 검사가 통과하는지 보기. 실패하면 검사를 눌러 로그의 오류를 읽고, Codex 에게 보내 고친 뒤 다시 push 합니다. `Unable to resolve action` 은 워크플로에 적은 액션의 버전이 없다는 뜻입니다. 그 액션의 GitHub 저장소에서 **Releases** 를 열어 실제로 있는 버전을 찾아 Codex 에게 알려 줍니다
-- [ ] 검사를 눌러 로그를 열고, `uv run pytest` 를 실행한 step 에서 통과한 테스트 수가 내 컴퓨터에서 실행했을 때와 같은지 보기
-- [ ] 저장소의 **Settings** 를 열고 왼쪽 메뉴의 **Rulesets** 에서 **New ruleset**, **New branch ruleset** 을 차례로 눌러, 아래처럼 정한 뒤 **Create** 누르기
+- [v] GitHub 의 `idol-chatbot` 저장소에 접속해 **Compare & pull request** 를 누르고 **Create pull request** 를 눌러 PR 열기
+- [v] PR 화면 아래에서 검사가 통과하는지 보기. 실패하면 검사를 눌러 로그의 오류를 읽고, Codex 에게 보내 고친 뒤 다시 push 합니다. `Unable to resolve action` 은 워크플로에 적은 액션의 버전이 없다는 뜻입니다. 그 액션의 GitHub 저장소에서 **Releases** 를 열어 실제로 있는 버전을 찾아 Codex 에게 알려 줍니다
+- [v] 검사를 눌러 로그를 열고, `uv run pytest` 를 실행한 step 에서 통과한 테스트 수가 내 컴퓨터에서 실행했을 때와 같은지 보기
+- [v] 저장소의 **Settings** 를 열고 왼쪽 메뉴의 **Rulesets** 에서 **New ruleset**, **New branch ruleset** 을 차례로 눌러, 아래처럼 정한 뒤 **Create** 누르기
 
   | 항목 | 정할 값 |
   |---|---|
@@ -235,7 +235,7 @@ idol-chatbot/
   | **Require a pull request before merging** | 켜기. **Required approvals** 는 0 |
   | **Require status checks to pass** | 켜고 **Add checks** 에서 방금 PR 에서 실행된 검사 고르기. 목록에는 Codex 가 정한 job 의 이름이 나옵니다 |
 
-- [ ] 2단계에서 틀리게 바꿔 본 코드를 다시 똑같이 바꾸고 commit 해 push 하기
+- [v] 2단계에서 틀리게 바꿔 본 코드를 다시 똑같이 바꾸고 commit 해 push 하기
 
   ```bash
   git add .
@@ -243,7 +243,7 @@ idol-chatbot/
   git push
   ```
 
-- [ ] PR 에서 검사가 실패하고 병합할 수 없는 화면을 캡처해 `outputs/` 에 저장하기
+- [v] PR 에서 검사가 실패하고 병합할 수 없는 화면을 캡처해 `outputs/` 에 저장하기
 - [ ] 실패한 로그를 읽고, 내 컴퓨터에서 `uv run pytest` 로 같은 실패를 확인한 뒤, 틀리게 바꾼 코드를 되돌리고 commit 해 push 하기
 - [ ] 검사가 통과한 화면을 캡처해 `outputs/` 에 저장하고, 05절의 기록과 06절의 확인까지 commit 해 push 하기
 - [ ] PR 을 병합하고, 저장소의 **Actions** 탭에서 main 에서 새로 실행된 검사도 통과하는지 보기
