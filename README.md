@@ -159,21 +159,21 @@ idol-chatbot/
 
 **목표:** 설계한 테스트를 `tests/` 에 만들고, 코드가 틀렸을 때 테스트가 실패하는지 확인합니다.
 
-- [ ] Codex 에게 상세 설계 요청하기
+- [v] Codex 에게 상세 설계 요청하기
   ```text
   docs/test-plan.md 의 테스트를 만들고 싶어. API 키와 Codex 없이 실행되고, 내 idol.db 와 photos 폴더를 바꾸지 않고, 어느 날짜에 실행해도 결과가 같아야 해.
   app 폴더에서 모델 호출, DB 연결, 이미지 생성, 현재 시각 확인을 하는 파일과 함수를 찾아 주고, 테스트할 때 각각 무엇으로 대신하면 좋을지 표로 추천해 줘.
   401, 404, 422 로 거절된 요청에서 모델 호출이 0번인지, 대화가 끝난 뒤 팬의 메시지와 아이돌의 답이 DB 에 저장됐는지 테스트 코드로 확인하려고 해. 확인하는 방법을 두 개씩 장단점과 함께 보여 줘. 코드는 아직 만들지 마
   ```
-- [ ] 추천을 읽고 알아보기: FastAPI 의 `dependency_overrides`, pytest 의 `tmp_path` 와 `monkeypatch` 가 하는 일
-- [ ] 거절된 요청의 모델 호출이 0번인지, 메시지와 답이 DB 에 저장됐는지 확인할 방법을 스스로 정하고, 이유를 "기술적 의사결정"에 적기
-- [ ] Codex 에게 구현 계획 요청하기
+- [v] 추천을 읽고 알아보기: FastAPI 의 `dependency_overrides`, pytest 의 `tmp_path` 와 `monkeypatch` 가 하는 일
+- [v] 거절된 요청의 모델 호출이 0번인지, 메시지와 답이 DB 에 저장됐는지 확인할 방법을 스스로 정하고, 이유를 "기술적 의사결정"에 적기
+- [v] Codex 에게 구현 계획 요청하기
   ```text
   거절된 요청의 모델 호출이 0번인지는 (정한 방법)으로, 팬의 메시지와 아이돌의 답이 DB 에 저장됐는지는 (정한 방법)으로 확인할게. 모델, DB, 이미지 생성, 현재 시각은 추천대로 대신할게.
   docs/test-plan.md 의 모든 항목을 tests 폴더에 테스트로 만드는 구현 계획을 보여 줘. 여러 테스트가 함께 쓰는 DB 와 모델은 fixture 로 만들고, 입력만 다른 테스트는 parametrize 로 묶고 싶어
   ```
-- [ ] 계획이 내가 정한 것과 같은지 읽어 보고, 승인한 뒤 구현하기
-- [ ] 터미널의 `idol-chatbot` 폴더에서 아래 네 명령을 직접 실행해 모두 통과하는지 보기
+- [v] 계획이 내가 정한 것과 같은지 읽어 보고, 승인한 뒤 구현하기
+- [v] 터미널의 `idol-chatbot` 폴더에서 아래 네 명령을 직접 실행해 모두 통과하는지 보기
 
   ```bash
   uv run ruff check --fix
@@ -182,10 +182,10 @@ idol-chatbot/
   uv run pytest -v
   ```
 
-- [ ] `git status` 로 바뀐 파일을 보기. `app/` 이 바뀌었으면 Codex 에게 이유를 묻습니다. 지금 코드가 01절의 필수 확인 항목과 다르게 동작해 고친 것이면 그대로 둡니다
-- [ ] 폴더에 `idol.db` 가 새로 생기지 않았는지 보기. 생겼으면 임시 DB 를 쓰지 않은 것이므로 Codex 에게 알려 고칩니다
-- [ ] `app/` 에서 한 곳을 골라 일부러 틀리게 바꾸고(예: 없는 아이돌일 때의 404 를 400 으로) `uv run pytest` 실행하기. 실패한 테스트를 "틀린 코드를 찾은 결과"에 적고, 바꾼 코드를 되돌립니다. 테스트가 모두 통과하면 그 문제를 찾는 테스트를 더합니다
-- [ ] commit
+- [v] `git status` 로 바뀐 파일을 보기. `app/` 이 바뀌었으면 Codex 에게 이유를 묻습니다. 지금 코드가 01절의 필수 확인 항목과 다르게 동작해 고친 것이면 그대로 둡니다
+- [v] 폴더에 `idol.db` 가 새로 생기지 않았는지 보기. 생겼으면 임시 DB 를 쓰지 않은 것이므로 Codex 에게 알려 고칩니다
+- [v] `app/` 에서 한 곳을 골라 일부러 틀리게 바꾸고(예: 없는 아이돌일 때의 404 를 400 으로) `uv run pytest` 실행하기. 실패한 테스트를 "틀린 코드를 찾은 결과"에 적고, 바꾼 코드를 되돌립니다. 테스트가 모두 통과하면 그 문제를 찾는 테스트를 더합니다
+- [v] commit
 
 ### 3단계 CI
 
@@ -313,15 +313,28 @@ idol-chatbot/
 
 ### 2단계 테스트 코드
 - 모델, DB, 이미지 생성, 현재 시각을 테스트에서 대신한 방법:
+  | 의존성 | 앱 코드 위치 | 테스트에서 대신할 것 |
+  |---|---|---|
+  | 모델 생성 | [`main.lifespan`](</Users/yunsiwan/code/sesac/sesac-step3-practice/내작업/idol_live_chat/app/main.py:17>) → [`create_registry`](</Users/yunsiwan/code/sesac/sesac-step3-practice/내작업/idol_live_chat/app/agents/registry.py:31>) → `ChatUpstage` | 실제 lifespan을 시작하지 않는 테스트 앱/테스트 lifespan을 쓰고, [`get_agent_registry`](</Users/yunsiwan/code/sesac/sesac-step3-practice/내작업/idol_live_chat/app/core/deps.py:11>)를 가짜 레지스트리로 override합니다. 그래야 시작 중 `Settings()`나 실제 모델 생성도 실행되지 않습니다. |
+  | 대화 모델 호출 | [`chat_service.chat`](</Users/yunsiwan/code/sesac/sesac-step3-practice/내작업/idol_live_chat/app/services/chat_service.py:47>)의 `graph.invoke`, `stream_chat`의 `graph.astream` | `invoke`와 `astream`을 구현한 가짜 그래프를 넣습니다. 정해 둔 답변과 이벤트를 반환하고, 호출 횟수도 기록하게 합니다. |
+  | DB 연결 | [`db.connection.open_connection`](</Users/yunsiwan/code/sesac/sesac-step3-practice/내작업/idol_live_chat/app/db/connection.py:8>), [`api.deps.get_connection`](</Users/yunsiwan/code/sesac/sesac-step3-practice/내작업/idol_live_chat/app/api/deps.py:16>), 스트리밍 라우트의 직접 연결 | `tmp_path` 아래 임시 SQLite 파일을 사용합니다. 일반 라우트는 `get_connection`을 override하고, 스트리밍 라우트는 직접 `open_connection()`을 부르므로 연결 팩토리의 DB 경로도 임시 파일로 지정해야 합니다. |
+  | 이미지 생성 | [`tools.send_photo`](</Users/yunsiwan/code/sesac/sesac-step3-practice/내작업/idol_live_chat/app/agents/tools.py:62>) → [`photo_generator.generate_photo`](</Users/yunsiwan/code/sesac/sesac-step3-practice/내작업/idol_live_chat/app/agents/photo_generator.py:19>)의 `subprocess.Popen` | 대화 API 테스트에서는 `app.agents.tools.generate_photo`를 가짜 함수로 바꿔 임시 경로를 반환하거나 `PhotoGenerationError`를 발생시킵니다. 사진 생성기 자체를 따로 시험할 때는 `subprocess.Popen`을 대체하고 출력 경로를 임시 폴더로 줍니다. |
+  | 현재 시각 | [`chat_service`](</Users/yunsiwan/code/sesac/sesac-step3-practice/내작업/idol_live_chat/app/services/chat_service.py:94>)의 저장 시각, [`tools`](</Users/yunsiwan/code/sesac/sesac-step3-practice/내작업/ idol_live_chat/app/agents/tools.py:35>)의 일정 기준 시각과 사진 날짜, [`auth_service`](</Users/yunsiwan/code/sesac/sesac-step3-practice/내작업/idol_live_chat/app/services/auth_service.py:52>)의 `time.time`, [`memory_store`](</Users/yunsiwan/code/sesac/sesac-step3-practice/내작업/idol_live_chat/app/db/memory_store.py:21>)의 저장 시각 | 시간 함수를 고정값으로 monkeypatch합니다. 일정과 사진 한도 테스트에는 날짜 고정이 필요합니다. 대화 시각은 정확한 문자열 대신 ISO 형식 여부를 확인하면 실행 날짜에 덜 의존합니다. `user_store`의 세션 정리 SQL은 SQLite `unixepoch()`를 쓰므로 세션 테스트는 임시 DB에서 만료 시각을 명확한 과거/미래 값으로 준비합니다. |
 - 거절된 요청의 모델 호출이 0번인지 확인한 방법과 이유:
-- 메시지와 답이 DB 에 저장됐는지 확인한 방법과 이유:
+  | 확인할 내용 | 방법 | 장점 | 단점 |
+  |---|---|---|---|
+  | 401·404·422 거절 시 모델 호출 0회 | 가짜 그래프의 `invoke`·`astream` 호출 횟수를 확인합니다. 동기 및 SSE API 각각에 대해 인증 없음, 없는 아이돌, 빈 메시지 요청을 보냅니다. | 실제 HTTP 요청부터 모델 경계까지 확인하며, 동기와 SSE 경로 모두에서 호출이 없었는지 직접 확인합니다. | 가짜 레지스트리와 그래프 준비가 필요하고, 앱 시작 lifespan을 테스트용으로 우회해야 합니다. |
+  | 401·404·422 거절 시 모델 호출 0회 | `chat_service.chat`과 `stream_chat`을 호출 기록용 spy로 대체하고 호출되지 않았는지 확인합니다. | 서비스 진입 전에 검증이 끝났는지 간단히 확인할 수 있습니다. | 실제 모델 경계의 호출 수는 확인하지 않습니다. 다른 코드 경로가 서비스를 거치지 않고 모델을 호출하면 놓칠 수 있습니다. |
+  | 대화 종료 후 팬 메시지와 아이돌 답변 저장 | 테스트 DB에서 `GET /idols/{idol_id}/messages`를 같은 팬과 다른 팬으로 호출해 확인합니다. | API 사용자 관점에서 응답·인증·팬별 격리까지 함께 검증합니다. | 저장 테이블 자체의 컬럼값을 직접 확인하지는 않습니다. |
+  | 대화 종료 후 팬 메시지와 아이돌 답변 저장 | 임시 SQLite DB의 `conversations` 행을 직접 조회해 `user_message`와 `idol_reply`를 확인합니다. | DB에 실제 저장된 값을 정확히 검증합니다. | 스키마에 묶이고, GET API의 응답 직렬화나 접근 제어는 확인하지 않습니다. |
+- 메시지와 답이 DB 에 저장됐는지 확인한 방법과 이유: 임시 DB를 직접 조회하는 방식을 사용해서 실제 DB에 어떻게 저장되는지 시뮬레이션을 해보면 확실하게 알 수 있을 것으로 판단함.
 - 추천에서 알아본 것과 내 의견:
 
 ### 틀린 코드를 찾은 결과
 
 | 틀리게 바꾼 곳 | 실패한 테스트 | 기대한 값과 실제 값 |
 |---|---|---|
-| | | |
+| app/conversation.py의 stream_message 함수 | stream_message의 idol_id를 int에서 str로 변경 | list index out of range 에러 |
 
 ### 3단계 CI
 - 정한 워크플로 설계와 이유:
