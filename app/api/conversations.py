@@ -56,7 +56,7 @@ def send_message(
     response_class=EventSourceResponse,
 )
 async def stream_message(
-    idol_id: int,
+    idol_id: str,
     message: Annotated[str, Depends(validate_stream_message)],
     current_user: CurrentUserDep,
     registry: AgentRegistryDep,
