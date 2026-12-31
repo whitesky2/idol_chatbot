@@ -32,6 +32,14 @@ def create_user(
     return cursor.lastrowid
 
 
+def update_password(connection: sqlite3.Connection, user_id: int, password_hash: str) -> None:
+    connection.execute(
+        "UPDATE users SET password_hash = ? WHERE user_id = ?",
+        (password_hash, user_id),
+    )
+    connection.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
+
+
 def find_user_by_id(connection: sqlite3.Connection, user_id: int) -> sqlite3.Row | None:
     return connection.execute(
         """

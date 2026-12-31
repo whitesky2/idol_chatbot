@@ -5,7 +5,7 @@ import sqlite3
 import time
 from typing import Any
 
-from app.core.config import ACCESS_TOKEN_TTL_SECONDS, MANAGER_PASSWORD, MANAGER_USERNAME
+from app.core.config import ACCESS_TOKEN_TTL_SECONDS, MANAGER_USERNAME
 from app.core.security import (
     dummy_password_hash,
     hash_access_token,
@@ -72,18 +72,22 @@ def find_user_for_token(connection: sqlite3.Connection, access_token: str) -> di
     return dict(user) if user is not None else None
 
 
-def ensure_manager_account() -> None:
-    """README의 기본 매니저 계정을 없을 때만 생성합니다."""
+def ensure_manager_account(manager_password: str) -> None:
+    """매니저 계정을 만들거나 현재 설정 비밀번호로 동기화합니다."""
     connection = open_connection()
     try:
-        if user_store.find_user_by_username(connection, MANAGER_USERNAME) is None:
+        user = user_store.find_user_by_username(connection, MANAGER_USERNAME)
+        if user is None:
             with connection:
                 user_store.create_user(
                     connection,
                     username=MANAGER_USERNAME,
-                    password_hash=hash_password(MANAGER_PASSWORD),
+                    password_hash=hash_password(manager_password),
                     nickname="매니저",
                     role="manager",
                 )
+        elif not verify_password(manager_password, user["password_hash"]):
+            with connection:
+                user_store.update_password(connection, user["user_id"], hash_password(manager_password))
     finally:
         connection.close()

@@ -7,7 +7,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 
-from app.api.deps import ConnectionDep, CurrentUserDep
+from app.api.deps import ConnectionDep, CurrentUserDep, require_service_api_key
 from app.api.schemas import ConversationMessage, MessageRequest
 from app.core.deps import AgentRegistryDep
 from app.db.connection import open_connection
@@ -34,6 +34,7 @@ def validate_stream_message(
     "/idols/{idol_id}/messages",
     response_model=ConversationMessage,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_service_api_key)],
 )
 def send_message(
     idol_id: int,
@@ -54,6 +55,7 @@ def send_message(
 @router.post(
     "/idols/{idol_id}/messages/stream",
     response_class=EventSourceResponse,
+    dependencies=[Depends(require_service_api_key)],
 )
 async def stream_message(
     idol_id: int,

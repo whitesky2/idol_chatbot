@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 from langchain.tools import ToolRuntime, tool
 
 from app.agents.photo_generator import PhotoGenerationError, generate_photo
-from app.core.config import PROFILES_DIR, SERVICE_DIR
+from app.core.config import PHOTOS_DIR, PROFILES_DIR
 from app.db import conversation_store, memory_store, schedule_store
 from app.db.connection import open_connection
 
@@ -78,7 +78,7 @@ def send_photo(scene: str, runtime: ToolRuntime[AgentContext]) -> str:
         path = generate_photo(
             scene=scene,
             profile_path=PROFILES_DIR / runtime.context.profile_image,
-            photos_dir=SERVICE_DIR / "photos",
+            photos_dir=PHOTOS_DIR,
             timeout_seconds=runtime.context.codex_timeout_seconds,
         )
     except PhotoGenerationError:

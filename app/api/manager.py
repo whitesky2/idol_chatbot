@@ -4,14 +4,14 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.deps import ConnectionDep, require_manager
+from app.api.deps import ConnectionDep, require_manager, require_service_api_key
 from app.api.schemas import Schedule, ScheduleCreate
 from app.services import manager_service
 
 router = APIRouter(
     prefix="/manager",
     tags=["매니저"],
-    dependencies=[Depends(require_manager)],
+    dependencies=[Depends(require_service_api_key), Depends(require_manager)],
 )
 
 
