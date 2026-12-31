@@ -100,6 +100,10 @@ jobs:
           new_sha="$1"
           cd "$HOME/idol-chatbot"
 
+          git fetch origin main
+          git switch -C main origin/main
+          export GIT_SHA="$new_sha"
+
           app_id="$(docker compose ps -q app)"
           previous_image=""
           if [ -n "$app_id" ]; then
