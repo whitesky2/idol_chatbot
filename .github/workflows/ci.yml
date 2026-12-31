@@ -101,7 +101,7 @@ jobs:
           cd "$HOME/idol-chatbot"
 
           git fetch origin main
-          git switch -C main origin/main
+          git switch -C main FETCH_HEAD
           export GIT_SHA="$new_sha"
 
           app_id="$(docker compose ps -q app)"
@@ -127,8 +127,6 @@ jobs:
           }
           trap rollback ERR
 
-          git fetch origin main
-          git switch -C main origin/main
           GIT_SHA="$new_sha" docker compose pull app
           GIT_SHA="$new_sha" docker compose up -d --no-build
           docker compose exec -T nginx nginx -t
