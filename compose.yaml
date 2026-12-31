@@ -1,10 +1,10 @@
 services:
   app:
-    image: ghcr.io/whitesky2/idol-chatbot
+    image: ghcr.io/whitesky2/idol-chatbot:${GIT_SHA:-local}
     build:
       context: .
       args:
-        GIT_SHA: ${GIT_SHA:?GIT_SHA must contain the deployed commit SHA}
+        GIT_SHA: ${GIT_SHA:-local}
         DEPLOYED_AT: ${DEPLOYED_AT:-}
     env_file:
       - .env
