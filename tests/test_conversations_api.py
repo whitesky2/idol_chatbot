@@ -174,7 +174,7 @@ def test_photo_request_without_codex_still_saves_a_chat_reply(
     from app.agents import photo_generator
 
     monkeypatch.setattr(photo_generator.shutil, "which", lambda _: None)
-    runtime = ToolRuntime(
+    runtime: ToolRuntime[AgentContext] = ToolRuntime(
         state={},
         context=AgentContext(
             user_id=test_database.fan_a_id,
@@ -187,7 +187,9 @@ def test_photo_request_without_codex_still_saves_a_chat_reply(
         tool_call_id="photo-call-1",
         store=None,
     )
-    tool_result = send_photo.func("창가에서 손을 흔드는 장면", runtime)
+    photo_function = getattr(send_photo, "func", None)
+    assert callable(photo_function)
+    tool_result = photo_function("창가에서 손을 흔드는 장면", runtime)
     fake_graph.invoke_messages = [
         ToolMessage(content=tool_result, tool_call_id="photo-call-1", name="send_photo"),
         AIMessage(content="지금은 사진을 만들 수 없지만, 창가에서 손 흔드는 모습으로 답해 줄게!"),
