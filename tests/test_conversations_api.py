@@ -6,7 +6,11 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from langchain.tools import ToolRuntime
 from langchain_core.messages import AIMessage, AIMessageChunk, ToolMessage
+
+from app.agents.tools import AgentContext, send_photo
+from app.db.init_db import initialize_database
 
 from .conftest import FakeGraph, FixtureDatabase
 
@@ -15,7 +19,10 @@ _STREAM_PATH = "/idols/1/messages/stream"
 
 
 def _auth(token: str) -> dict[str, str]:
-    return {"Authorization": f"Bearer {token}"}
+    return {
+        "Authorization": f"Bearer {token}",
+        "X-API-Key": "test-service-api-key",
+    }
 
 
 def _stored_rows(test_database: FixtureDatabase, user_id: int) -> list[sqlite3.Row]:
@@ -54,6 +61,25 @@ def test_message_endpoints_reject_missing_auth_without_graph_call(
     response = client.post(path, json={"message": "안녕"})
 
     assert response.status_code == 401
+    assert fake_graph.invoke_count == 0
+    assert fake_graph.astream_count == 0
+
+
+@pytest.mark.parametrize("path", [_SYNC_PATH, _STREAM_PATH])
+def test_logged_in_message_endpoints_reject_missing_service_key_without_graph_call(
+    client: TestClient,
+    fake_graph: FakeGraph,
+    test_database: FixtureDatabase,
+    path: str,
+) -> None:
+    response = client.post(
+        path,
+        headers={"Authorization": f"Bearer {test_database.fan_a_token}"},
+        json={"message": "안녕"},
+    )
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "서비스 API 키가 필요합니다."}
     assert fake_graph.invoke_count == 0
     assert fake_graph.astream_count == 0
 
@@ -120,6 +146,69 @@ def test_sync_message_is_saved_and_only_visible_to_its_fan(
     assert owner_history.json()[0]["user_message"] == "안녕"
     assert other_fan_history.status_code == 200
     assert other_fan_history.json() == []
+
+
+def test_member_and_conversation_survive_database_reinitialization(
+    client: TestClient,
+    test_database: FixtureDatabase,
+) -> None:
+    sent = client.post(_SYNC_PATH, headers=_auth(test_database.fan_a_token), json={"message": "다음 라이브 언제야?"})
+    assert sent.status_code == 201
+
+    initialize_database()
+
+    member = client.get("/users/me", headers=_auth(test_database.fan_a_token))
+    history = client.get(_SYNC_PATH, headers=_auth(test_database.fan_a_token))
+    assert member.status_code == 200
+    assert member.json()["nickname"] == "별빛팬 A"
+    assert history.status_code == 200
+    assert history.json()[0]["user_message"] == "다음 라이브 언제야?"
+
+
+def test_photo_request_without_codex_still_saves_a_chat_reply(
+    client: TestClient,
+    fake_graph: FakeGraph,
+    test_database: FixtureDatabase,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.agents import photo_generator
+
+    monkeypatch.setattr(photo_generator.shutil, "which", lambda _: None)
+    runtime: ToolRuntime[AgentContext] = ToolRuntime(
+        state={},
+        context=AgentContext(
+            user_id=test_database.fan_a_id,
+            idol_id=1,
+            profile_image="1.png",
+            codex_timeout_seconds=1,
+        ),
+        config={},
+        stream_writer=lambda _: None,
+        tool_call_id="photo-call-1",
+        store=None,
+    )
+    photo_function = getattr(send_photo, "func", None)
+    assert callable(photo_function)
+    tool_result = photo_function("창가에서 손을 흔드는 장면", runtime)
+    fake_graph.invoke_messages = [
+        ToolMessage(content=tool_result, tool_call_id="photo-call-1", name="send_photo"),
+        AIMessage(content="지금은 사진을 만들 수 없지만, 창가에서 손 흔드는 모습으로 답해 줄게!"),
+    ]
+
+    response = client.post(
+        _SYNC_PATH,
+        headers=_auth(test_database.fan_a_token),
+        json={"message": "사진 보내 줘"},
+    )
+
+    assert response.status_code == 201
+    assert response.json()["idol_reply"] == "지금은 사진을 만들 수 없지만, 창가에서 손 흔드는 모습으로 답해 줄게!"
+    assert response.json()["photo_url"] is None
+    assert fake_graph.invoke_count == 1
+    rows = _stored_rows(test_database, test_database.fan_a_id)
+    assert len(rows) == 1
+    assert rows[0]["idol_reply"] == response.json()["idol_reply"]
+    assert rows[0]["photo_url"] is None
 
 
 def test_greeting_stream_has_text_then_done_and_saves_turn(

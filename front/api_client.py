@@ -1,14 +1,37 @@
 """Streamlit 화면에서 FastAPI를 호출하는 공통 함수입니다."""
 
 import json
-import os
 from collections.abc import Iterator
+from pathlib import Path
 from typing import Any
 
 import httpx
 import streamlit as st
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+
+def _find_env_file() -> Path | None:
+    """프런트 폴더부터 상위 폴더에서 .env 파일을 찾습니다."""
+    for parent in Path(__file__).resolve().parents:
+        candidate = parent / ".env"
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+class ApiClientSettings(BaseSettings):
+    """Streamlit API 요청에 필요한 주소와 서비스 키입니다."""
+
+    model_config = SettingsConfigDict(env_file=_find_env_file(), env_file_encoding="utf-8", extra="ignore")
+
+    api_url: str = "http://127.0.0.1:8000"
+    service_api_key: str = Field(min_length=1)
+
+
+settings = ApiClientSettings()
+API_BASE_URL = settings.api_url.rstrip("/")
+SERVICE_API_KEY = settings.service_api_key
 REQUEST_TIMEOUT_SECONDS = 15.0
 CHAT_TIMEOUT_SECONDS = 210.0
 
@@ -31,7 +54,7 @@ def request(
     timeout: float = REQUEST_TIMEOUT_SECONDS,
 ) -> Any:
     """JSON 요청을 보내고, API 오류를 화면에서 다루기 쉬운 예외로 바꿉니다."""
-    headers: dict[str, str] = {}
+    headers: dict[str, str] = {"X-API-Key": SERVICE_API_KEY}
     access_token = token or st.session_state.get("access_token")
     if access_token:
         headers["Authorization"] = f"Bearer {access_token}"
@@ -65,7 +88,10 @@ def stream_request(
     timeout: float = CHAT_TIMEOUT_SECONDS,
 ) -> Iterator[tuple[str, Any]]:
     """SSE 응답을 (event 이름, JSON data) 순서로 전달합니다."""
-    headers = {"Accept": "text/event-stream"}
+    headers = {
+        "Accept": "text/event-stream",
+        "X-API-Key": SERVICE_API_KEY,
+    }
     access_token = token or st.session_state.get("access_token")
     if access_token:
         headers["Authorization"] = f"Bearer {access_token}"
@@ -80,6 +106,7 @@ def stream_request(
         ) as response:
             if not response.is_success:
                 try:
+                    response.read()
                     detail = response.json().get("detail", "요청을 처리하지 못했습니다.")
                 except (ValueError, AttributeError):
                     detail = "요청을 처리하지 못했습니다."

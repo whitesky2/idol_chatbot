@@ -59,7 +59,10 @@ def test_schedule_question_uses_nearest_future_schedule_for_target_idol(
 
     response = client.post(
         "/idols/1/messages",
-        headers={"Authorization": f"Bearer {test_database.fan_a_token}"},
+        headers={
+            "Authorization": f"Bearer {test_database.fan_a_token}",
+            "X-API-Key": "test-service-api-key",
+        },
         json={"message": "다음 라이브 언제야?"},
     )
 

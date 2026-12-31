@@ -1,13 +1,15 @@
 """요청에서 함께 쓰는 의존성입니다."""
 
+import secrets
 import sqlite3
 from collections.abc import Iterator
 from typing import Annotated
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends, Header, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.api.schemas import AuthenticatedUser
+from app.core.config import Settings
 from app.db.connection import open_connection
 from app.services import auth_service
 
@@ -22,6 +24,14 @@ def get_connection() -> Iterator[sqlite3.Connection]:
 
 
 ConnectionDep = Annotated[sqlite3.Connection, Depends(get_connection)]
+
+
+def require_service_api_key(x_api_key: Annotated[str | None, Header()] = None) -> None:
+    """모델 비용이 들거나 매니저 상태를 바꾸는 요청의 서비스 키를 확인합니다."""
+    settings = Settings()
+    if x_api_key is None or not secrets.compare_digest(x_api_key, settings.service_api_key):
+        raise HTTPException(status_code=401, detail="서비스 API 키가 필요합니다.")
+
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
